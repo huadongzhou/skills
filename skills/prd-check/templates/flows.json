@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "scenarios": [
+    {
+      "id": "SC-001",
+      "name": "动词 + 对象，如「不合格品处置」",
+      "trigger": "什么动作或事件触发这个场景",
+      "actor": ["角色名"],
+      "nodes": ["L001", "M001"],
+      "steps": [
+        { "no": 1, "act": "第一步动作", "data": ["BD-001"], "from": "本应用", "to": "本应用" },
+        { "no": 2, "act": "第二步动作", "data": ["BD-001"], "from": "本应用", "to": "主模块" }
+      ],
+      "states": ["状态A → 状态B"],
+      "outputs": ["BD-001"],
+      "downstream": ["SC-002"],
+      "certainty": 1,
+      "missing": ["断点在哪"],
+      "issues": ["ISS-001"]
+    }
+  ]
+}

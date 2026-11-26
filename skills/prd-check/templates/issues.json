@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "1.0",
+  "issues": [
+    {
+      "id": "ISS-001",
+      "title": "一句话能问清的问题，也要写清挡住哪条流程",
+      "nodes": [
+        "F0002"
+      ],
+      "severity": "blocker",
+      "observed": "只写看到的事实与原文，不写评价。例：列表与详情均展示金额，示例值 1,280.00；原文未说明精度、币种与是否含税。",
+      "impact": "不解决会导致什么。例：影响数据库字段定义、前端展示格式与财务对账口径，无法开工。",
+      "options": [
+        {
+          "key": "A",
+          "desc": "DECIMAL(12,2)，人民币，不含税，税额单独字段",
+          "tradeoff": "改动最大，财务对账清晰"
+        },
+        {
+          "key": "B",
+          "desc": "DECIMAL(12,2)，人民币，含税总额，不拆税额",
+          "tradeoff": "实现最简，后续开票需返工"
+        }
+      ],
+      "recommend": "A",
+      "decision": "",
+      "status": "open",
+      "createdAt": "2026-11-25T18:40:00+08:00",
+      "effort": "confirm",
+      "blocks": [
+        "SC-001"
+      ],
+      "question": "一句话问法，用问句，不要用标题",
+      "object": "具体事物：哪个控件/字段/哪句话，带位置",
+      "resolution": "assume",
+      "assumption": {
+        "value": "暂定：DECIMAL(12,2)，人民币，不含税，税额单列",
+        "basis": "依据：原文「购置金额（元）」用元为单位，同类项目均按不含税入账",
+        "risk": "若实际含税，需在入库时改口径，历史数据要重算一次",
+        "revert": "改字段配置 + 一次性脚本，约半天，不动表结构"
+      },
+      "cannotAssume": "仅在 resolution=decide 时填写：为什么不能假设",
+      "cannotReason": "money  （可选：money / permission / contract / irreversible / legal）"
+    }
+  ]
+}

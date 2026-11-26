@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "generatedAt": "2026-11-25T19:30:00+08:00",
+  "records": [
+    {
+      "id": "BD-001",
+      "name": "业务数据名称，全局唯一",
+      "category": "master",
+      "owner": "本应用",
+      "persistence": "main",
+      "keys": ["业务主键字段名"],
+      "nodes": ["M001"],
+      "dependsOn": [],
+      "volume": "约 N 条",
+      "certainty": 1,
+      "missing": ["缺什么（主责/主键/量级/是否主存）"],
+      "notes": "补充说明，可为空"
+    }
+  ]
+}

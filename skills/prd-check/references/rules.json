@@ -1,0 +1,110 @@
+{
+  "schemaVersion": "1.0",
+  "note": "阈值与判据的唯一来源。文档只引用，不重述；代码从这里读，不写死。改这里等于同时改文档和实现。",
+  "structure": {
+    "nodes": {
+      "min": 150,
+      "max": 350,
+      "why": "少于 150 覆盖不到主干，多于 350 会淹没真正的需求"
+    },
+    "pageLayerShare": {
+      "min": 0.5,
+      "max": 0.6,
+      "why": "页面层建五到六成即可，分母按导航叶子页算；与节点数冲突时服从节点数",
+      "denominator": "以 div.page 为页面单位；页签、抽屉并入所属页，不单独计数"
+    }
+  },
+  "coverage": {
+    "bigRangeLines": 60,
+    "bigRangeWhy": "单条 quots 区间跨度超过这个行数，说明在用整页区间刷覆盖率",
+    "templatedMinOccurrences": 3,
+    "templatedWhy": "同一标签出现达到这个次数即视为模板化单元，不计入缺口",
+    "gapGroupThreshold": 30,
+    "gapGroupWhy": "缺口超过这个数就按容器分组给结论，不逐条罗列"
+  },
+  "scoring": {
+    "p0ShareTypical": 0.25,
+    "p0ShareWarn": 0.35,
+    "why": "P0 定得越多，阻断信号越钝；超过上限要在报告里解释是领域特性还是优先级通胀"
+  },
+  "issues": {
+    "blockedTableFoldAt": 40,
+    "blockedTablePerModule": 5,
+    "why": "阻断表超过这个行数按模块分节，否则没人看得完"
+  },
+  "flows": {
+    "breakRules": [
+      {
+        "key": "scenarioCertainty",
+        "level": "warn",
+        "label": "未定清",
+        "desc": "场景 certainty < 2：触发条件、步骤或产出缺项"
+      },
+      {
+        "key": "dataCertaintyZero",
+        "level": "break",
+        "label": "走不通",
+        "desc": "某一步用到的数据 certainty = 0，连定义都没有"
+      },
+      {
+        "key": "crossSystem",
+        "level": "warn",
+        "label": "跨系统",
+        "desc": "from ≠ to 且没写对端怎么接收"
+      },
+      {
+        "key": "noDownstream",
+        "level": "warn",
+        "label": "断尾",
+        "desc": "场景没有下游，分不清是走完了还是没人接"
+      },
+      {
+        "key": "issueBlocker",
+        "level": "break",
+        "label": "走不通",
+        "desc": "该场景挂着 blocker 级未决问题——不是缺数据，是这段规则本身没定"
+      }
+    ]
+  },
+  "artifacts": {
+    "default": 12,
+    "withFlow": 13,
+    "why": "有场景走不通或多条未定清时加出 flow.html"
+  },
+  "suggest": {
+    "minHits": 2,
+    "highConfidence": 3,
+    "coverageWarnBelow": 0.6,
+    "why": "命中信号少于这个数不做建议；覆盖率低于阈值说明域库缺东西"
+  },
+  "resolution": {
+    "cannotReasons": [
+      {
+        "key": "money",
+        "label": "金额与财务口径",
+        "desc": "币种、精度、含税、折旧、成本归集——猜错要重算历史数据"
+      },
+      {
+        "key": "permission",
+        "label": "权限与审批链",
+        "desc": "谁能干什么、几级审批——猜错是合规问题"
+      },
+      {
+        "key": "contract",
+        "label": "跨系统契约",
+        "desc": "接口方式、字段映射、主责归属——由对方系统决定"
+      },
+      {
+        "key": "irreversible",
+        "label": "不可逆操作",
+        "desc": "报废、删除、发布——做错了收不回来"
+      },
+      {
+        "key": "legal",
+        "label": "法律法规阈值",
+        "desc": "合规阈值、留样期、保存年限——有外部强制标准"
+      }
+    ],
+    "why": "归不进这五类的，就不是硬约束，应当先给假设。清单在这里，文档引用不重述。"
+  }
+}
