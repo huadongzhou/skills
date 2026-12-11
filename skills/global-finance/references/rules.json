@@ -1,0 +1,61 @@
+{
+  "version": "1.0.0",
+  "windows": {
+    "daily_trading_days": 1,
+    "monthly_trading_days": 21,
+    "yearly_trading_days": 252
+  },
+  "data_quality": {
+    "min_coverage_pct": 70,
+    "stale_days_warn": 3
+  },
+  "risk_thresholds": {
+    "vix": {
+      "high": 25.0,
+      "medium": 18.0
+    },
+    "equity_daily_drop_pct": {
+      "high": -2.5,
+      "medium": -1.5
+    },
+    "equity_monthly_drop_pct": {
+      "high": -8.0,
+      "medium": -4.0
+    },
+    "bond_daily_move_bp": {
+      "high": 15.0,
+      "medium": 8.0
+    },
+    "bond_monthly_move_bp": {
+      "high": 40.0,
+      "medium": 20.0
+    },
+    "yield_spread_10y_2y_bp": {
+      "inverted_high": -10.0,
+      "flat_medium": 10.0
+    },
+    "macro_daily_move_pct": {
+      "high": 3.0,
+      "medium": 1.8
+    },
+    "contagion_min_categories": 2
+  },
+  "overall_risk_levels": {
+    "high": { "label": "高风险（防御）", "min_high_signals": 2, "or_contagion_high": true },
+    "medium": { "label": "中风险（警惕）", "min_high_signals": 1, "min_medium_signals": 3 },
+    "low": { "label": "低风险（常态）" }
+  },
+  "wind_direction": {
+    "risk_on_min_equity_1m_avg_pct": 1.5,
+    "risk_off_max_equity_1m_avg_pct": -1.5
+  },
+  "artifacts": {
+    "report_dir": "reports/global-finance",
+    "required_files": [
+      "raw-data.json",
+      "metrics.json",
+      "analysis.json",
+      "<YYYY-MM-DD>-global-finance.html"
+    ]
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "report_date": "YYYY-MM-DD",
+  "headline": "<一句话风向总判断>",
+  "executive_summary": [
+    "<核心事实 1：必须带具体数值与同比/环比口径>",
+    "<核心事实 2：跨资产联动信号>",
+    "<核心事实 3：当前最需要关注的风险点>"
+  ],
+  "stance_matrix": [
+    {
+      "area": "全球权益（股指）",
+      "stance": "<如：分化持有·防追高>",
+      "level": "positive | neutral | cautious",
+      "rationale": "<一句话量化依据，不给个股买卖指令>"
+    },
+    {
+      "area": "基金 / ETF",
+      "stance": "<如：均衡配置·关注宽基与黄金>",
+      "level": "positive | neutral | cautious",
+      "rationale": "<一句话量化依据>"
+    },
+    {
+      "area": "国债 / 利率资产",
+      "stance": "<如：控制久期·警惕利率波动>",
+      "level": "positive | neutral | cautious",
+      "rationale": "<一句话量化依据>"
+    },
+    {
+      "area": "避险与现金（黄金/美元）",
+      "stance": "<如：底仓对冲>",
+      "level": "positive | neutral | cautious",
+      "rationale": "<一句话量化依据>"
+    }
+  ],
+  "today_watchlist": [
+    "<今日关键盯盘点位 1，如：US10Y 4.50% 阻力位>",
+    "<今日关键盯盘点位 2，如：恒生指数 20,000 点支撑>",
+    "<今日关键盯盘点位 3，如：VIX 是否突破 20>"
+  ],
+  "category_commentary": {
+    "equities": "<全球股指解读：分化特征与驱动因素>",
+    "funds": "<基金/ETF 资金风向解读>",
+    "bonds": "<中美国债收益率与利差变动解读>",
+    "macro": "<黄金/原油/汇率/VIX 宏观信号解读>"
+  },
+  "risk_commentary": "<结合 metrics.json 触发的风险信号，说明局部波动还是跨资产传染>",
+  "scenarios": [
+    {
+      "name": "基准情景",
+      "probability": "55%",
+      "trigger": "<触发条件与量化观测位>",
+      "impact": "<对股/债/基金/商品的影响路径>",
+      "watch": "<重点盯防指标>"
+    },
+    {
+      "name": "乐观情景",
+      "probability": "25%",
+      "trigger": "<触发条件与量化观测位>",
+      "impact": "<对股/债/基金/商品的影响路径>",
+      "watch": "<重点盯防指标>"
+    },
+    {
+      "name": "悲观情景",
+      "probability": "20%",
+      "trigger": "<触发条件与量化观测位>",
+      "impact": "<对股/债/基金/商品的影响路径>",
+      "watch": "<重点盯防指标>"
+    }
+  ],
+  "upcoming_catalysts": [
+    {
+      "date": "YYYY-MM-DD",
+      "region": "US | CN | EU | JP | GLOBAL",
+      "event": "<事件名称>",
+      "expected_impact": "<可能影响的资产类别与波动方向>"
+    }
+  ],
+  "disclaimer": "本报告基于公开市场数据进行量化整理与情景推演，仅供信息参考与风向研究，不构成任何证券、基金、债券或其他金融产品的投资建议、买卖邀约或收益承诺。市场存在不确定性，决策请独立判断并咨询持牌专业人士。"
+}

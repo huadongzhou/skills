@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>全球金融风向日报 · {{REPORT_DATE}}</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-alt: #f8fafc;
+    --ink: #0f172a;
+    --ink-muted: #475569;
+    --ink-light: #64748b;
+    --border: #e2e8f0;
+    --accent: #1d4ed8;
+    /* 默认中文看盘习惯：红涨绿跌 */
+    --up: #d93025;
+    --up-bg: #fef2f2;
+    --down: #0f9d58;
+    --down-bg: #ecfdf5;
+    --warn: #d97706;
+    --warn-bg: #fffbeb;
+    --danger: #dc2626;
+    --danger-bg: #fef2f2;
+    --safe: #059669;
+    --safe-bg: #ecfdf5;
+    --neutral: #475569;
+    --neutral-bg: #f1f5f9;
+    --radius: 12px;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+  body.intl-colors {
+    --up: #0f9d58;
+    --up-bg: #ecfdf5;
+    --down: #d93025;
+    --down-bg: #fef2f2;
+  }
+  html { scroll-behavior: smooth; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .sticky-nav {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  .sticky-nav-inner {
+    max-width: 1180px; margin: 0 auto; padding: 8px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    overflow-x: auto;
+  }
+  .nav-links { display: flex; gap: 6px; flex-wrap: nowrap; }
+  .nav-links a {
+    text-decoration: none; font-size: 12px; font-weight: 600; color: var(--ink-muted);
+    padding: 5px 10px; border-radius: 6px; white-space: nowrap; transition: background 0.15s;
+  }
+  .nav-links a:hover { background: var(--neutral-bg); color: var(--ink); }
+  .nav-color-btn {
+    background: var(--surface-alt); color: var(--ink); border: 1px solid var(--border);
+    border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+  .nav-color-btn:hover { border-color: #94a3b8; }
+
+  .container { max-width: 1180px; margin: 0 auto; padding: 18px 20px 56px; }
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 65%, #1e3a5f 100%);
+    color: #f8fafc;
+    border-radius: 16px;
+    padding: 22px 26px;
+    margin-bottom: 14px;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14);
+  }
+  .hero-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .hero-kicker { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #94a3b8; font-weight: 600; }
+  .hero-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  }
+  .badge-safe { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(110, 231, 183, 0.35); }
+  .badge-danger { background: rgba(239, 68, 68, 0.22); color: #fca5a5; border: 1px solid rgba(252, 165, 165, 0.35); }
+  .badge-warn { background: rgba(245, 158, 11, 0.22); color: #fcd34d; border: 1px solid rgba(252, 211, 77, 0.35); }
+  .badge-neutral { background: rgba(148, 163, 184, 0.2); color: #e2e8f0; border: 1px solid rgba(226, 232, 240, 0.28); }
+  .hero h1 { margin: 0 0 8px; font-size: 21px; line-height: 1.35; font-weight: 700; }
+  .hero-sub { margin: 0; font-size: 12px; color: #cbd5e1; display: flex; flex-wrap: wrap; gap: 14px; }
+
+  .ticker-strip {
+    display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; margin-bottom: 18px;
+    scroll-margin-top: 56px;
+  }
+  .ticker-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px; box-shadow: var(--shadow);
+  }
+  .ticker-name { font-size: 11px; color: var(--ink-light); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ticker-val { font-size: 16px; font-weight: 700; margin: 2px 0; font-variant-numeric: tabular-nums; }
+  .ticker-chg { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .ticker-tag { font-size: 10px; color: var(--ink-light); display: block; margin-top: 2px; }
+
+  .section { margin-bottom: 20px; scroll-margin-top: 56px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow);
+  }
+  .section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .section-title { font-size: 16px; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 8px; }
+  .section-title::before { content: ""; width: 4px; height: 17px; background: var(--accent); border-radius: 2px; }
+  .legend-note { font-size: 12px; color: var(--ink-light); }
+
+  .stance-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+  .stance-card {
+    border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: var(--surface-alt);
+    border-top: 3px solid var(--neutral);
+  }
+  .stance-card.positive { border-top-color: var(--safe); }
+  .stance-card.cautious { border-top-color: var(--warn); }
+  .stance-area { font-size: 12px; color: var(--ink-light); font-weight: 600; }
+  .stance-label { font-size: 15px; font-weight: 700; margin: 4px 0 6px; color: var(--ink); }
+  .stance-reason { font-size: 12px; color: var(--ink-muted); margin: 0; }
+  .watchlist-bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    padding: 10px 14px; border-radius: 10px; background: #eff6ff; border: 1px solid #bfdbfe;
+    font-size: 13px;
+  }
+  .watchlist-title { font-weight: 700; color: #1e40af; margin-right: 4px; }
+  .watch-pill {
+    background: #ffffff; border: 1px solid #93c5fd; color: #1e3a8a;
+    padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  }
+
+  .summary-list { margin: 0; padding-left: 20px; }
+  .summary-list li { margin-bottom: 7px; font-size: 14px; color: var(--ink); }
+
+  .heatmap-table th, .heatmap-table td { text-align: center; padding: 8px 10px; }
+  .heatmap-table th:first-child, .heatmap-table td:first-child { text-align: left; }
+  .hm-cell { border-radius: 6px; font-weight: 700; font-variant-numeric: tabular-nums; display: inline-block; min-width: 72px; padding: 3px 8px; }
+  .hm-divider td { background: var(--surface-alt); font-size: 11px; font-weight: 700; color: var(--ink-light); text-align: left !important; padding: 6px 10px; letter-spacing: 0.04em; }
+
+  .vix-strip {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    margin-top: 12px; padding: 10px 14px; border-radius: 10px;
+    background: var(--surface-alt); border: 1px solid var(--border); font-size: 13px;
+  }
+  .vix-meter { flex: 1; min-width: 180px; max-width: 340px; height: 10px; border-radius: 999px; background: linear-gradient(90deg, #10b981 0%, #f59e0b 50%, #ef4444 100%); position: relative; }
+  .vix-pin { position: absolute; top: -4px; width: 4px; height: 18px; background: #0f172a; border-radius: 2px; transform: translateX(-50%); }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tab-btn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--ink-muted);
+    padding: 5px 13px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .tab-btn:hover { border-color: #94a3b8; color: var(--ink); }
+  .tab-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .chart-wrap { width: 100%; overflow-x: auto; padding-top: 6px; }
+
+  .bonds-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 14px; }
+  .bond-card { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .bond-name { font-size: 13px; font-weight: 600; color: var(--ink-muted); }
+  .bond-rate { font-size: 22px; font-weight: 700; margin: 4px 0 6px; }
+  .bond-deltas { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; }
+  .bond-hint { font-size: 11px; color: var(--ink-light); margin-top: 6px; }
+
+  .commentary-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .commentary-item { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .commentary-item h4 { margin: 0 0 4px; font-size: 13px; color: var(--ink); }
+  .commentary-item p { margin: 0; font-size: 13px; color: var(--ink-muted); }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    text-align: left; padding: 9px 10px; background: var(--surface-alt);
+    color: var(--ink-muted); font-weight: 600; border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  th.sortable { cursor: pointer; user-select: none; }
+  th.sortable:hover { color: var(--ink); background: #eef2f6; }
+  th .sort-ind { font-size: 10px; margin-left: 3px; color: var(--accent); }
+  th .th-sub { display: block; font-size: 10px; font-weight: 500; color: var(--ink-light); }
+  td { padding: 9px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f8fafc; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .up { color: var(--up); }
+  .down { color: var(--down); }
+  .muted { color: var(--ink-light); }
+  .warn-txt { color: var(--warn); }
+  .danger-txt { color: var(--danger); }
+  .safe-txt { color: var(--safe); }
+
+  .range-box { display: flex; align-items: center; gap: 6px; min-width: 118px; }
+  .range-track { flex: 1; height: 6px; background: #e2e8f0; border-radius: 999px; position: relative; }
+  .range-dot { position: absolute; top: -3px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(15,23,42,0.18); transform: translateX(-50%); }
+  .range-pct { font-size: 11px; color: var(--ink-muted); width: 34px; text-align: right; font-variant-numeric: tabular-nums; }
+
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+  .pill-high { background: var(--danger-bg); color: var(--danger); }
+  .pill-medium { background: var(--warn-bg); color: var(--warn); }
+  .pill-ok { background: var(--safe-bg); color: var(--safe); }
+  .pill-muted { background: var(--neutral-bg); color: var(--neutral); }
+
+  .alert-box {
+    padding: 12px 16px; border-radius: 10px; font-size: 13px; margin-bottom: 12px;
+    border-left: 4px solid var(--warn); background: var(--warn-bg); color: #92400e;
+  }
+  .alert-box.high { border-left-color: var(--danger); background: var(--danger-bg); color: #991b1b; }
+  .alert-box.ok { border-left-color: var(--safe); background: var(--safe-bg); color: #065f46; }
+
+  .scenario-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+  .scenario-card { border: 1px solid var(--border); border-radius: 12px; padding: 15px; background: var(--surface-alt); }
+  .scenario-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .scenario-name { font-size: 15px; font-weight: 700; }
+  .scenario-prob { font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 999px; background: #e0e7ff; color: #1e40af; }
+  .scenario-row { margin-bottom: 7px; font-size: 13px; color: var(--ink-muted); }
+  .scenario-row strong { color: var(--ink); }
+
+  .footer {
+    margin-top: 24px; padding: 16px 20px; border-radius: 12px;
+    background: var(--surface); border: 1px solid var(--border);
+    font-size: 12px; color: var(--ink-light);
+  }
+  .footer strong { color: var(--ink-muted); }
+  .source-link { color: var(--accent); text-decoration: none; }
+  .source-link:hover { text-decoration: underline; }
+
+  @media (max-width: 1024px) {
+    .ticker-strip { grid-template-columns: repeat(4, 1fr); }
+    .stance-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 720px) {
+    .ticker-strip { grid-template-columns: repeat(2, 1fr); }
+    .stance-grid, .bonds-grid, .scenario-grid, .commentary-grid { grid-template-columns: 1fr; }
+    .hero { padding: 18px; }
+    .hero h1 { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+<nav class="sticky-nav">
+  <div class="sticky-nav-inner">
+    <div class="nav-links">
+      <a href="#sec-ticker">盘面速览</a>
+      <a href="#sec-stance">应对姿态</a>
+      <a href="#sec-heatmap">强弱热力</a>
+      <a href="#sec-chart">涨跌排行图</a>
+      <a href="#sec-table">全量明细</a>
+      <a href="#sec-risk">风险矩阵</a>
+      <a href="#sec-scenarios">未来情景</a>
+    </div>
+    <button class="nav-color-btn" id="color-toggle-btn" title="切换涨跌配色习惯">配色：红涨绿跌 ⇄</button>
+  </div>
+</nav>
+
+<div class="container">
+  <header class="hero" id="hero"></header>
+  <section class="ticker-strip" id="sec-ticker"></section>
+
+  <section class="section card" id="sec-stance">
+    <div class="section-head">
+      <h2 class="section-title">当前风向应对姿态与今日盯盘</h2>
+      <span class="legend-note">仅作量化风向参考，不构成个股或买卖投资建议</span>
+    </div>
+    <div class="stance-grid" id="stance-grid"></div>
+    <div class="watchlist-bar" id="watchlist-bar"></div>
+  </section>
+
+  <section class="section card">
+    <div class="section-head">
+      <h2 class="section-title">核心摘要</h2>
+      <span class="legend-note" id="color-legend">当前色彩：红涨绿跌（中文看盘习惯）</span>
+    </div>
+    <ul class="summary-list" id="exec-summary"></ul>
+  </section>
+
+  <section class="section card" id="sec-heatmap">
+    <div class="section-head">
+      <h2 class="section-title">跨周期强弱热力矩阵</h2>
+      <span class="legend-note">股指/基金/国债看大类均值，宏观独立因子单行拆列不混算</span>
+    </div>
+    <div class="table-wrap">
+      <table class="heatmap-table">
+        <thead>
+          <tr>
+            <th>资产大类 / 宏观因子</th>
+            <th>日变动 (1D)</th>
+            <th>月变动 (1M)</th>
+            <th>年同比 (YoY)</th>
+            <th>年初至今 (YTD)</th>
+          </tr>
+        </thead>
+        <tbody id="heatmap-tbody"></tbody>
+      </table>
+    </div>
+    <div class="vix-strip" id="vix-strip"></div>
+  </section>
+
+  <section class="section card" id="sec-chart">
+    <div class="section-head">
+      <h2 class="section-title">多资产涨跌梯队对比（自动按涨跌幅排序）</h2>
+      <div class="tabs" id="period-tabs">
+        <button class="tab-btn active" data-period="change_1d">日变动 (1D)</button>
+        <button class="tab-btn" data-period="change_1m">月变动 (1M)</button>
+        <button class="tab-btn" data-period="change_1y">年同比 (YoY)</button>
+        <button class="tab-btn" data-period="change_ytd">年初至今 (YTD)</button>
+      </div>
+    </div>
+    <div class="chart-wrap" id="bar-chart"></div>
+  </section>
+
+  <section class="section card">
+    <div class="section-head">
+      <h2 class="section-title">中美国债收益率与分大类解读</h2>
+      <span class="legend-note">提示：国债收益率上行（+bp）= 债券价格承压，下行（-bp）= 债券价格走强</span>
+    </div>
+    <div class="bonds-grid" id="bonds-grid"></div>
+    <div class="commentary-grid" id="commentary-grid"></div>
+  </section>
+
+  <section class="section card" id="sec-table">
+    <div class="section-head">
+      <h2 class="section-title">全量资产量化明细（点击表头可排序）</h2>
+      <div class="tabs" id="cat-tabs">
+        <button class="tab-btn active" data-cat="all">全部</button>
+        <button class="tab-btn" data-cat="equities">全球股指</button>
+        <button class="tab-btn" data-cat="funds">基金 / ETF</button>
+        <button class="tab-btn" data-cat="bonds">中美国债</button>
+        <button class="tab-btn" data-cat="macro">宏观风向标</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>标的</th>
+            <th>大类</th>
+            <th class="num">最新值</th>
+            <th class="num sortable" data-sort="change_1d">1D<span class="sort-ind"></span><span class="th-sub">上交易日</span></th>
+            <th class="num sortable" data-sort="change_1m">1M<span class="sort-ind"></span><span class="th-sub">近21交易日</span></th>
+            <th class="num sortable" data-sort="change_1y">YoY<span class="sort-ind"></span><span class="th-sub">近252交易日</span></th>
+            <th class="num sortable" data-sort="change_ytd">YTD<span class="sort-ind"></span><span class="th-sub">年初至今</span></th>
+            <th class="sortable" data-sort="pos_52w_pct">52周位置<span class="sort-ind"></span><span class="th-sub">低 ← → 高</span></th>
+            <th>数据日期</th>
+            <th>状态 / 来源</th>
+          </tr>
+        </thead>
+        <tbody id="asset-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section card" id="sec-risk">
+    <div class="section-head">
+      <h2 class="section-title">风险信号矩阵</h2>
+    </div>
+    <div id="risk-banner"></div>
+    <p id="risk-commentary" style="font-size:14px;color:var(--ink-muted);margin:0 0 12px;"></p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>级别</th>
+            <th>大类</th>
+            <th>标的</th>
+            <th>指标</th>
+            <th class="num">触发值</th>
+            <th>风险说明</th>
+          </tr>
+        </thead>
+        <tbody id="risk-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section card" id="sec-scenarios">
+    <div class="section-head">
+      <h2 class="section-title">未来情景推演与催化日历</h2>
+    </div>
+    <div class="scenario-grid" id="scenario-grid"></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>日期 / 窗口</th>
+            <th>地区</th>
+            <th>催化事件</th>
+            <th>潜在波动影响</th>
+          </tr>
+        </thead>
+        <tbody id="catalyst-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="footer" id="footer"></footer>
+</div>
+
+<script id="report-data" type="application/json">{{REPORT_DATA}}</script>
+<script>
+(function() {
+  const data = JSON.parse(document.getElementById("report-data").textContent);
+  const M = data.metrics;
+  const A = data.analysis;
+  let currentPeriod = "change_1d";
+  let currentCat = "all";
+  let sortKey = null;
+  let sortDir = "desc";
+  let intlColors = false;
+
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const getUpHex = () => intlColors ? "#0f9d58" : "#d93025";
+  const getDownHex = () => intlColors ? "#d93025" : "#0f9d58";
+  const getUpBg = () => intlColors ? "#ecfdf5" : "#fef2f2";
+  const getDownBg = () => intlColors ? "#fef2f2" : "#ecfdf5";
+
+  const fmtDelta = (val, unit, isInverse) => {
+    if (val === null || val === undefined || Number.isNaN(val)) return { text: "N/A", cls: "muted" };
+    const sign = val > 0 ? "+" : "";
+    const u = unit === "bp" ? " bp" : "%";
+    let cls = "muted";
+    if (isInverse || unit === "bp") {
+      cls = val > 0 ? "warn-txt" : (val < 0 ? "safe-txt" : "muted");
+    } else {
+      cls = val > 0 ? "up" : (val < 0 ? "down" : "muted");
+    }
+    return { text: `${sign}${val.toFixed(unit === "bp" ? 1 : 2)}${u}`, cls };
+  };
+  const fmtClose = (val, unit) => {
+    if (val === null || val === undefined) return "N/A";
+    const s = Number(val).toLocaleString("en-US", { maximumFractionDigits: 2 });
+    return unit === "%" ? `${s}%` : s;
+  };
+
+  // Hero
+  const windBadge = M.summary.wind_code === "risk_on" ? "badge-safe" : (M.summary.wind_code === "risk_off" ? "badge-danger" : "badge-neutral");
+  const riskBadge = M.summary.overall_risk === "high" ? "badge-danger" : (M.summary.overall_risk === "medium" ? "badge-warn" : "badge-safe");
+  document.getElementById("hero").innerHTML = `
+    <div class="hero-top">
+      <div class="hero-kicker">GLOBAL FINANCE DAILY BRIEF · ${esc(M.report_date)}</div>
+      <div class="hero-controls">
+        <span class="badge ${windBadge}">风向：${esc(M.summary.wind_label)}</span>
+        <span class="badge ${riskBadge}">风险：${esc(M.summary.overall_risk_label)}</span>
+        <span class="badge badge-neutral">覆盖率：${M.coverage.coverage_pct}%</span>
+      </div>
+    </div>
+    <h1>${esc(A.headline)}</h1>
+    <p class="hero-sub">
+      <span>数据模式：${esc(M.source_mode)}</span>
+      <span>美债 10Y-2Y 利差：${M.summary.us_10y_2y_spread_bp !== null ? (M.summary.us_10y_2y_spread_bp > 0 ? "+" : "") + M.summary.us_10y_2y_spread_bp.toFixed(1) + " bp" : "N/A"}</span>
+      <span>跨资产传染：${M.summary.contagion ? "已触发（" + M.summary.contagion_categories.join(" / ") + "）" : "未触发"}</span>
+    </p>
+  `;
+
+  const byId = Object.fromEntries(M.items.map(it => [it.id, it]));
+  const tickerIds = ["SPX", "CSI300", "HSI", "US10Y", "CN10Y", "XAU", "DXY", "VIX"];
+  function renderTickers() {
+    document.getElementById("sec-ticker").innerHTML = tickerIds.filter(id => byId[id]).map(id => {
+      const it = byId[id];
+      const d1 = fmtDelta(it.change_1d, it.change_unit, it.is_inverse_sentiment);
+      let tag = "日涨跌";
+      if (it.is_inverse_sentiment) tag = "恐慌情绪（升=偏紧）";
+      else if (it.change_unit === "bp") tag = it.change_1d === null || it.change_1d === undefined ? "变动缺失" : (it.change_1d > 0 ? "利率↑ 债价承压" : (it.change_1d < 0 ? "利率↓ 债价走强" : "利率持平"));
+      return `<div class="ticker-card">
+        <div class="ticker-name">${esc(it.name)}</div>
+        <div class="ticker-val">${fmtClose(it.close, it.unit)}</div>
+        <div class="ticker-chg ${d1.cls}">${d1.text}</div>
+        <span class="ticker-tag">${tag}</span>
+      </div>`;
+    }).join("");
+  }
+
+  // Stance matrix & Watchlist
+  const stances = A.stance_matrix || [];
+  if (!stances.length && !(A.today_watchlist || []).length) {
+    document.getElementById("sec-stance").style.display = "none";
+  } else {
+    document.getElementById("stance-grid").innerHTML = stances.map(st => `
+      <div class="stance-card ${esc(st.level || "neutral")}">
+        <div class="stance-area">${esc(st.area)}</div>
+        <div class="stance-label">${esc(st.stance)}</div>
+        <p class="stance-reason">${esc(st.rationale)}</p>
+      </div>
+    `).join("");
+    const watchItems = A.today_watchlist || [];
+    document.getElementById("watchlist-bar").innerHTML = `<span class="watchlist-title">今日关键盯盘：</span>` +
+      (watchItems.length ? watchItems.map(w => `<span class="watch-pill">${esc(w)}</span>`).join("") : `<span class="muted">暂无特别盯盘项</span>`);
+  }
+
+  document.getElementById("exec-summary").innerHTML = (A.executive_summary || []).map(x => `<li>${esc(x)}</li>`).join("");
+
+  // Heatmap: aggregate for equities/funds/bonds, individual rows for macro factors (never average gold+oil+DXY+USDCNY!)
+  function renderHeatmap() {
+    const cell = (val, isBond) => {
+      if (val === null || val === undefined) return `<span class="hm-cell muted" style="background:var(--neutral-bg);">N/A</span>`;
+      const sign = val > 0 ? "+" : "";
+      const txt = `${sign}${val.toFixed(isBond ? 1 : 2)}${isBond ? " bp" : "%"}`;
+      let fg = "#475569", bg = "#f1f5f9";
+      if (isBond) {
+        fg = val > 0 ? "#b45309" : (val < 0 ? "#047857" : "#475569");
+        bg = val > 0 ? "#fffbeb" : (val < 0 ? "#ecfdf5" : "#f1f5f9");
+      } else {
+        fg = val > 0 ? getUpHex() : (val < 0 ? getDownHex() : "#475569");
+        bg = val > 0 ? getUpBg() : (val < 0 ? getDownBg() : "#f1f5f9");
+      }
+      return `<span class="hm-cell" style="color:${fg};background:${bg};">${txt}</span>`;
+    };
+
+    const aggCats = ["equities", "funds", "bonds"];
+    let rowsHtml = aggCats.filter(k => M.category_summary[k]).map(k => {
+      const c = M.category_summary[k];
+      const isBond = c.change_unit === "bp";
+      return `<tr>
+        <td><strong>${esc(c.name)}</strong> <span class="muted" style="font-size:11px;">(${c.count} 标的均值)</span></td>
+        <td>${cell(c.avg_1d, isBond)}</td>
+        <td>${cell(c.avg_1m, isBond)}</td>
+        <td>${cell(c.avg_1y, isBond)}</td>
+        <td>${cell(c.avg_ytd, isBond)}</td>
+      </tr>`;
+    }).join("");
+
+    const macroItems = M.items.filter(it => it.category === "macro" && !it.is_inverse_sentiment);
+    if (macroItems.length) {
+      rowsHtml += `<tr class="hm-divider"><td colspan="5">宏观独立风向因子（大宗 / 汇率方向不同，不混算均值）</td></tr>`;
+      rowsHtml += macroItems.map(it => `<tr>
+        <td><strong>${esc(it.name)}</strong> <span class="muted" style="font-size:11px;">${esc(it.id)}</span></td>
+        <td>${cell(it.change_1d, false)}</td>
+        <td>${cell(it.change_1m, false)}</td>
+        <td>${cell(it.change_1y, false)}</td>
+        <td>${cell(it.change_ytd, false)}</td>
+      </tr>`).join("");
+    }
+    document.getElementById("heatmap-tbody").innerHTML = rowsHtml;
+
+    const vix = byId["VIX"];
+    const vixVal = vix ? vix.close : null;
+    const pct = vixVal !== null ? Math.max(2, Math.min(98, ((vixVal - 10) / 25) * 100)) : 0;
+    const vixStatus = vixVal === null ? "暂无数据" : (vixVal >= 25 ? "高恐慌区（≥25）" : (vixVal >= 18 ? "警惕升温区（18–25）" : "平稳常态区（<18）"));
+    const vixCls = vixVal === null ? "muted" : (vixVal >= 25 ? "danger-txt" : (vixVal >= 18 ? "warn-txt" : "safe-txt"));
+    document.getElementById("vix-strip").innerHTML = `
+      <div><strong>市场情绪体温计（VIX）：</strong><span class="${vixCls}" style="font-weight:700;">${vixVal !== null ? vixVal.toFixed(2) : "N/A"}</span> · ${vixStatus}</div>
+      <div class="vix-meter" title="VIX 情绪区间 10 ~ 35">${vixVal !== null ? `<div class="vix-pin" style="left:${pct}%;"></div>` : ""}</div>
+      <div class="muted" style="font-size:12px;">注：VIX 属恐慌情绪指标，不混入下方涨跌柱状图</div>
+    `;
+  }
+
+  // Sorted SVG diverging bar chart with dynamic zero axis
+  function renderChart(periodKey) {
+    currentPeriod = periodKey;
+    const items = M.items
+      .filter(it => it.change_unit === "%" && !it.is_inverse_sentiment && it[periodKey] !== null && it[periodKey] !== undefined)
+      .sort((a, b) => b[periodKey] - a[periodKey]);
+    const wrap = document.getElementById("bar-chart");
+    if (!items.length) {
+      wrap.innerHTML = `<p class="muted" style="font-size:13px;">当前维度暂无可用量化数据。</p>`;
+      return;
+    }
+    const minVal = Math.min(0, ...items.map(it => it[periodKey]));
+    const maxVal = Math.max(0, ...items.map(it => it[periodKey]));
+    const span = Math.max(1, maxVal - minVal);
+    const rowH = 30;
+    const labelW = 165;
+    const valW = 82;
+    const barAreaW = 540;
+    const padX = 10;
+    const usableW = barAreaW - padX * 2;
+    const width = labelW + barAreaW + valW + 18;
+    const height = items.length * rowH + 26;
+    const zeroX = labelW + padX + (Math.abs(minVal) / span) * usableW;
+
+    let svg = `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg" style="display:block;max-width:100%;">`;
+    svg += `<line x1="${zeroX.toFixed(1)}" y1="8" x2="${zeroX.toFixed(1)}" y2="${height - 12}" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3,3" />`;
+    items.forEach((it, idx) => {
+      const y = 12 + idx * rowH;
+      const v = it[periodKey];
+      const w = Math.max(2, (Math.abs(v) / span) * usableW);
+      const x = v >= 0 ? zeroX : zeroX - w;
+      const color = v >= 0 ? getUpHex() : getDownHex();
+      const txt = `${v > 0 ? "+" : ""}${v.toFixed(2)}%`;
+      svg += `<g>`;
+      svg += `<text x="${labelW - 10}" y="${y + 14}" text-anchor="end" font-size="12" fill="#334155" font-weight="600">${esc(it.name)}</text>`;
+      svg += `<rect x="${x.toFixed(1)}" y="${y + 3}" width="${w.toFixed(1)}" height="16" rx="4" fill="${color}" opacity="0.88"><title>${esc(it.name)}（${esc(it.category_name)}）: ${txt} · 最新 ${fmtClose(it.close, it.unit)}</title></rect>`;
+      svg += `<text x="${labelW + barAreaW + 8}" y="${y + 14}" font-size="12" fill="${color}" font-weight="700">${txt}</text>`;
+      svg += `</g>`;
+    });
+    svg += `</svg>`;
+    wrap.innerHTML = svg;
+  }
+
+  // Bonds cards
+  const bondItems = M.items.filter(it => it.category === "bonds");
+  document.getElementById("bonds-grid").innerHTML = bondItems.map(b => {
+    const d1 = fmtDelta(b.change_1d, "bp", false);
+    const m1 = fmtDelta(b.change_1m, "bp", false);
+    const y1 = fmtDelta(b.change_1y, "bp", false);
+    const hint = b.change_1d === null || b.change_1d === undefined ? "当日变动缺失" : (b.change_1d > 0 ? "当日利率上行 → 对应债价承压" : (b.change_1d < 0 ? "当日利率下行 → 对应债价走强" : "当日利率持平"));
+    return `<div class="bond-card">
+      <div class="bond-name">${esc(b.name)}</div>
+      <div class="bond-rate">${fmtClose(b.close, "%")}</div>
+      <div class="bond-deltas">
+        <span>1D <strong class="${d1.cls}">${d1.text}</strong></span>
+        <span>1M <strong class="${m1.cls}">${m1.text}</strong></span>
+        <span>YoY <strong class="${y1.cls}">${y1.text}</strong></span>
+      </div>
+      <div class="bond-hint">${hint}</div>
+    </div>`;
+  }).join("");
+
+  const catNames = { equities: "全球主要股指", funds: "代表性基金 / ETF", bonds: "中美国债收益率", macro: "宏观风向标" };
+  document.getElementById("commentary-grid").innerHTML = Object.entries(catNames).map(([k, label]) => `
+    <div class="commentary-item">
+      <h4>${label}</h4>
+      <p>${esc((A.category_commentary || {})[k] || "暂无补充说明。")}</p>
+    </div>
+  `).join("");
+
+  // Sortable & filterable asset table
+  function renderTable(cat) {
+    currentCat = cat;
+    let rows = M.items.filter(it => cat === "all" || it.category === cat);
+    if (sortKey) {
+      rows = [...rows].sort((a, b) => {
+        const va = a[sortKey], vb = b[sortKey];
+        if (va === null || va === undefined) return 1;
+        if (vb === null || vb === undefined) return -1;
+        return sortDir === "desc" ? vb - va : va - vb;
+      });
+    }
+    document.querySelectorAll("th.sortable .sort-ind").forEach(el => { el.textContent = ""; });
+    if (sortKey) {
+      const th = document.querySelector(`th.sortable[data-sort="${sortKey}"] .sort-ind`);
+      if (th) th.textContent = sortDir === "desc" ? "▼" : "▲";
+    }
+    document.getElementById("asset-tbody").innerHTML = rows.map(it => {
+      const d1 = fmtDelta(it.change_1d, it.change_unit, it.is_inverse_sentiment);
+      const m1 = fmtDelta(it.change_1m, it.change_unit, it.is_inverse_sentiment);
+      const y1 = fmtDelta(it.change_1y, it.change_unit, it.is_inverse_sentiment);
+      const ytd = fmtDelta(it.change_ytd, it.change_unit, it.is_inverse_sentiment);
+      const stPill = it.status === "ok" ? "pill-ok" : (it.status === "closed" ? "pill-muted" : "pill-high");
+      const stTxt = it.status === "ok" ? "正常" : (it.status === "closed" ? "休市沿用" : "缺失");
+      const srcHtml = it.source_url ? `<a class="source-link" href="${esc(it.source_url)}" target="_blank" rel="noopener">${esc(it.source)}</a>` : esc(it.source);
+      const posHtml = (it.pos_52w_pct !== null && it.pos_52w_pct !== undefined)
+        ? `<div class="range-box" title="52周区间：${fmtClose(it.low_52w, it.unit)} ~ ${fmtClose(it.high_52w, it.unit)}"><div class="range-track"><div class="range-dot" style="left:${it.pos_52w_pct}%;"></div></div><span class="range-pct">${it.pos_52w_pct.toFixed(0)}%</span></div>`
+        : `<span class="muted">N/A</span>`;
+      return `<tr>
+        <td><strong>${esc(it.name)}</strong> <span class="muted" style="font-size:11px;">${esc(it.id)}</span></td>
+        <td class="muted">${esc(it.category_name)}</td>
+        <td class="num">${fmtClose(it.close, it.unit)}</td>
+        <td class="num ${d1.cls}">${d1.text}</td>
+        <td class="num ${m1.cls}">${m1.text}</td>
+        <td class="num ${y1.cls}">${y1.text}</td>
+        <td class="num ${ytd.cls}">${ytd.text}</td>
+        <td>${posHtml}</td>
+        <td class="muted">${esc(it.as_of || "N/A")}${it.stale ? " ⚠" : ""}</td>
+        <td><span class="pill ${stPill}">${stTxt}</span> <span class="muted" style="font-size:11px;margin-left:4px;">${srcHtml}</span></td>
+      </tr>`;
+    }).join("");
+  }
+
+  // Risk matrix
+  const rb = document.getElementById("risk-banner");
+  const rbCls = M.summary.overall_risk === "high" ? "high" : (M.summary.overall_risk === "low" ? "ok" : "");
+  rb.innerHTML = `<div class="alert-box ${rbCls}"><strong>综合风险评级：${esc(M.summary.overall_risk_label)}</strong> — 共触发 ${M.risk_signals.length} 条信号（高风险 ${M.summary.high_signal_count} / 中风险 ${M.summary.medium_signal_count}）${M.summary.contagion ? "；已触及跨资产传染条件。" : "；暂未出现跨资产系统性传染。"}</div>`;
+  document.getElementById("risk-commentary").textContent = A.risk_commentary || "";
+  const rTbody = document.getElementById("risk-tbody");
+  if (!M.risk_signals.length) {
+    rTbody.innerHTML = `<tr><td colspan="6" class="muted" style="text-align:center;">今日无标的触及高/中风险阈值。</td></tr>`;
+  } else {
+    rTbody.innerHTML = M.risk_signals.map(s => `<tr>
+      <td><span class="pill ${s.level === "high" ? "pill-high" : "pill-medium"}">${s.level === "high" ? "高风险" : "中风险"}</span></td>
+      <td class="muted">${esc(s.category)}</td>
+      <td><strong>${esc(s.asset_id)}</strong></td>
+      <td>${esc(s.metric)}</td>
+      <td class="num">${esc(s.value)}</td>
+      <td style="white-space:normal;">${esc(s.reason)}</td>
+    </tr>`).join("");
+  }
+
+  // Scenarios & catalysts
+  document.getElementById("scenario-grid").innerHTML = (A.scenarios || []).map(sc => `
+    <div class="scenario-card">
+      <div class="scenario-head">
+        <span class="scenario-name">${esc(sc.name)}</span>
+        <span class="scenario-prob">${esc(sc.probability)}</span>
+      </div>
+      <div class="scenario-row"><strong>触发条件：</strong>${esc(sc.trigger)}</div>
+      <div class="scenario-row"><strong>资产影响：</strong>${esc(sc.impact)}</div>
+      <div class="scenario-row"><strong>盯防指标：</strong>${esc(sc.watch)}</div>
+    </div>
+  `).join("");
+
+  document.getElementById("catalyst-tbody").innerHTML = (A.upcoming_catalysts || []).map(c => `
+    <tr>
+      <td><strong>${esc(c.date)}</strong></td>
+      <td><span class="pill pill-muted">${esc(c.region)}</span></td>
+      <td>${esc(c.event)}</td>
+      <td style="white-space:normal;">${esc(c.expected_impact)}</td>
+    </tr>
+  `).join("");
+
+  document.getElementById("footer").innerHTML = `
+    <strong>免责声明：</strong>${esc(A.disclaimer || "本报告仅供量化信息参考，不构成任何投资建议。")}<br/>
+    <span>数据口径见 <code>references/metrics-and-risk.md</code> 与 <code>references/rules.json</code> · 报告日期 ${esc(M.report_date)}</span>
+  `;
+
+  renderTickers();
+  renderHeatmap();
+  renderChart(currentPeriod);
+  renderTable(currentCat);
+
+  document.getElementById("color-toggle-btn").addEventListener("click", (e) => {
+    intlColors = !intlColors;
+    document.body.classList.toggle("intl-colors", intlColors);
+    e.target.textContent = intlColors ? "配色：绿涨红跌 ⇄" : "配色：红涨绿跌 ⇄";
+    document.getElementById("color-legend").textContent = intlColors ? "当前色彩：绿涨红跌（国际看盘习惯）" : "当前色彩：红涨绿跌（中文看盘习惯）";
+    renderTickers();
+    renderHeatmap();
+    renderChart(currentPeriod);
+    renderTable(currentCat);
+  });
+  document.querySelectorAll("#period-tabs .tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#period-tabs .tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderChart(btn.dataset.period);
+    });
+  });
+  document.querySelectorAll("#cat-tabs .tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#cat-tabs .tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderTable(btn.dataset.cat);
+    });
+  });
+  document.querySelectorAll("th.sortable").forEach(th => {
+    th.addEventListener("click", () => {
+      const k = th.dataset.sort;
+      if (sortKey === k) {
+        sortDir = sortDir === "desc" ? "asc" : "desc";
+      } else {
+        sortKey = k;
+        sortDir = "desc";
+      }
+      renderTable(currentCat);
+    });
+  });
+})();
+</script>
+</body>
+</html>

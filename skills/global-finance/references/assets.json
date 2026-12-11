@@ -1,0 +1,57 @@
+{
+  "version": "1.0.1",
+  "updated_at": "2026-12-11",
+  "categories": [
+    {
+      "id": "equities",
+      "name": "全球主要股指",
+      "unit": "点",
+      "change_unit": "%",
+      "items": [
+        { "id": "SPX", "name": "标普500", "market": "US", "yahoo": "^GSPC", "akshare": null, "fred": null, "currency": "USD" },
+        { "id": "NDX", "name": "纳斯达克100", "market": "US", "yahoo": "^NDX", "akshare": null, "fred": null, "currency": "USD" },
+        { "id": "CSI300", "name": "沪深300", "market": "CN", "yahoo": "000300.SS", "akshare": "sh000300", "fred": null, "currency": "CNY" },
+        { "id": "HSI", "name": "恒生指数", "market": "HK", "yahoo": "^HSI", "akshare": null, "fred": null, "currency": "HKD" },
+        { "id": "N225", "name": "日经225", "market": "JP", "yahoo": "^N225", "akshare": null, "fred": null, "currency": "JPY" },
+        { "id": "STOXX50E", "name": "欧洲斯托克50", "market": "EU", "yahoo": "^STOXX50E", "akshare": null, "fred": null, "currency": "EUR" }
+      ]
+    },
+    {
+      "id": "funds",
+      "name": "代表性基金 / ETF",
+      "unit": "净值/价",
+      "change_unit": "%",
+      "items": [
+        { "id": "SPY", "name": "SPDR 标普500 ETF", "market": "US", "yahoo": "SPY", "akshare": null, "fred": null, "currency": "USD" },
+        { "id": "QQQ", "name": "Invesco 纳指100 ETF", "market": "US", "yahoo": "QQQ", "akshare": null, "fred": null, "currency": "USD" },
+        { "id": "TLT", "name": "20年+美债 ETF", "market": "US", "yahoo": "TLT", "akshare": null, "fred": null, "currency": "USD" },
+        { "id": "ETF510300", "name": "华泰柏瑞沪深300 ETF", "market": "CN", "yahoo": "510300.SS", "akshare": "510300", "fred": null, "currency": "CNY" },
+        { "id": "ETF518880", "name": "华安黄金 ETF", "market": "CN", "yahoo": "518880.SS", "akshare": "518880", "fred": null, "currency": "CNY" }
+      ]
+    },
+    {
+      "id": "bonds",
+      "name": "中美国债收益率",
+      "unit": "%",
+      "change_unit": "bp",
+      "items": [
+        { "id": "US10Y", "name": "美国10年期国债收益率", "market": "US", "yahoo": "^TNX", "akshare": null, "fred": "DGS10", "currency": "USD", "yahoo_scale": 0.1 },
+        { "id": "US2Y", "name": "美国2年期国债收益率", "market": "US", "yahoo": null, "akshare": null, "fred": "DGS2", "currency": "USD", "note": "仅取 FRED DGS2，失败时联网补齐，避免与3个月美债 ^IRX 混口径" },
+        { "id": "CN10Y", "name": "中国10年期国债收益率", "market": "CN", "yahoo": null, "akshare": "bond_zh_us_rate", "fred": null, "currency": "CNY" }
+      ]
+    },
+    {
+      "id": "macro",
+      "name": "宏观风向标（大宗 / 汇率 / 波动率）",
+      "unit": "点/价",
+      "change_unit": "%",
+      "items": [
+        { "id": "XAU", "name": "COMEX 黄金", "market": "GLOBAL", "yahoo": "GC=F", "akshare": null, "fred": null, "currency": "USD" },
+        { "id": "WTI", "name": "WTI 原油", "market": "GLOBAL", "yahoo": "CL=F", "akshare": null, "fred": null, "currency": "USD" },
+        { "id": "DXY", "name": "美元指数", "market": "GLOBAL", "yahoo": "DX-Y.NYB", "akshare": null, "fred": null, "currency": "USD" },
+        { "id": "USDCNY", "name": "美元兑离岸人民币", "market": "GLOBAL", "yahoo": "CNH=F", "akshare": null, "fred": null, "currency": "CNY" },
+        { "id": "VIX", "name": "CBOE 波动率指数 (VIX)", "market": "US", "yahoo": "^VIX", "akshare": null, "fred": "VIXCLS", "currency": "USD" }
+      ]
+    }
+  ]
+}

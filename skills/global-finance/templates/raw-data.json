@@ -1,0 +1,24 @@
+{
+  "report_date": "YYYY-MM-DD",
+  "generated_at": "YYYY-MM-DDTHH:MM:SSZ",
+  "source_mode": "script | web_fallback | mixed",
+  "items": [
+    {
+      "id": "SPX",
+      "category": "equities",
+      "name": "标普500",
+      "as_of": "YYYY-MM-DD",
+      "status": "ok | closed | unavailable",
+      "source": "yahoo | fred | akshare | web_search",
+      "source_url": "https://...",
+      "close": 0.0,
+      "prev_1d": 0.0,
+      "prev_1m": 0.0,
+      "prev_1y": 0.0,
+      "prev_ytd": 0.0,
+      "high_52w": 0.0,
+      "low_52w": 0.0,
+      "note": ""
+    }
+  ]
+}
